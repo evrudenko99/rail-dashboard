@@ -63,6 +63,28 @@
   .title-years{white-space:nowrap}
   .indicator-toggle{display:none}
   .charts>.panel,.ctrl,.kpi{min-width:0}
+  .chart-options{margin:0 0 10px}
+  .chart-options summary{width:fit-content;cursor:pointer;color:var(--gaz-blue);font-size:14px;font-weight:bold;padding:6px 0}
+  .chart-options .controls{margin:6px 0 12px}
+  .chart-options select{min-width:82px}
+  .chart-legend{margin:10px 0 0;padding:0;border:0;min-width:0}
+  .chart-legend legend{padding:0;margin:0 0 5px;color:#405365;font-size:14px;font-weight:bold}
+  .legend-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+  .legend-option{display:grid;grid-template-columns:17px 16px minmax(0,1fr) auto;gap:6px;align-items:center;min-height:38px;padding:5px 0;border-top:1px solid #e1e7ee;cursor:pointer;font-size:14px;line-height:1.35;color:#405365}
+  .legend-option input{width:16px;height:16px;margin:0;accent-color:var(--gaz-blue)}
+  .legend-option i{border-top:3px solid}
+  .legend-option input:checked~span{color:var(--ink)}
+  .legend-option strong,.bar-heading strong{white-space:nowrap;font-variant-numeric:tabular-nums;color:#163653}
+  .chart-empty{display:grid;place-items:center;min-height:240px;margin:0;text-align:center;color:#526579}
+  #c1 svg{display:block}
+  .charts h2#growth-title{font-size:18px;line-height:1.3;margin-bottom:15px}
+  .growth-bars{list-style:none;padding:0;margin:0}
+  .growth-bars li+li{margin-top:12px}
+  .bar-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:16px;line-height:1.35}
+  .bar-heading strong{font-size:18px}
+  .bar-track{position:relative;height:9px;margin-top:4px;background:#edf2f7;border-radius:3px}
+  .bar-track::after{position:absolute;content:"";left:var(--zero);top:-2px;bottom:-2px;border-left:1px solid #70869c}
+  .bar-track span{position:absolute;top:0;bottom:0;border-radius:2px}
   @media(max-width:700px){
     html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     header{display:grid;gap:8px;padding:12px 16px 16px}
@@ -97,16 +119,18 @@
     .charts>.panel{padding:14px 8px}
     .charts h2{margin:0 4px 12px;font-size:16px;line-height:1.3}
     .charts svg{display:block;width:100%}
-    .mobile-legend,.mobile-bars{list-style:none;padding:0;margin:0 4px}
-    .mobile-legend li,.bar-heading{display:grid;align-items:baseline;column-gap:8px;font-size:13px;line-height:1.35}
-    .mobile-legend li{grid-template-columns:16px minmax(0,1fr) auto;padding:7px 0;border-top:1px solid #e7ecf2}
-    .mobile-legend i{align-self:start;margin-top:8px;border-top:3px solid}
-    .mobile-legend strong,.bar-heading strong{white-space:nowrap;font-variant-numeric:tabular-nums;color:#163653}
-    .mobile-bars li+li{margin-top:14px}
-    .bar-heading{grid-template-columns:minmax(0,1fr) auto}
-    .bar-track{position:relative;height:10px;margin-top:5px;background:#edf2f7;border-radius:3px}
-    .bar-track::after{position:absolute;content:"";left:var(--zero);top:-2px;bottom:-2px;border-left:1px solid #70869c}
-    .bar-track span{position:absolute;top:0;bottom:0;background:var(--gaz-blue);border-radius:2px}
+    .chart-options,.chart-legend,.growth-bars{margin-left:4px;margin-right:4px}
+    .chart-options summary{min-height:44px;display:list-item;align-content:center}
+    .chart-options .controls .ctrl{grid-column:auto;border:0;padding:0}
+    .chart-options .controls .ctrl:first-child{grid-column:1/-1}
+    .legend-options{grid-template-columns:minmax(0,1fr)}
+    .legend-option{min-height:44px;font-size:15px;gap:8px;grid-template-columns:18px 16px minmax(0,1fr) auto}
+    .legend-option input{width:18px;height:18px}
+    .chart-empty{min-height:340px}
+    .bar-heading{font-size:17px}
+    .bar-heading strong{font-size:19px}
+    .growth-bars li+li{margin-top:16px}
+    .bar-track{height:11px;margin-top:5px}
     .note{font-size:13px}
     details.fold summary{min-height:44px;padding:10px 0;line-height:1.4;font-size:15px}
     table.idx,table.idx tbody{display:block}
@@ -135,8 +159,8 @@
       <div class="ctrl"><label class="ttl">Показатели</label><button class="indicator-toggle" type="button" aria-expanded="false" aria-controls="checks">Показатели <span class="count" id="selected-count"></span></button><div id="checks" class="checks"></div></div>
       <div class="ctrl"><label>Режим</label>
         <span class="seg">
-          <button id="mCum" class="on" onclick="setMode('cum')">Накопительный итог</button>
-          <button id="mYoy" onclick="setMode('yoy')">Год к году, %</button>
+          <button type="button" data-mode="cum">Накопительный итог</button>
+          <button type="button" data-mode="yoy">Год к году, %</button>
         </span>
       </div>
       <div class="ctrl"><label for="y1">Период с</label><select id="y1"></select></div>
@@ -151,8 +175,22 @@
   </div>
 
   <div class="charts">
-    <div class="panel"><h2 id="t1">Динамика выбранных показателей</h2><div id="c1"></div></div>
-    <div class="panel"><h2>Рост за выбранный период, %</h2><div id="c2"></div></div>
+    <div class="panel">
+      <h2 id="t1">Динамика выбранных показателей</h2>
+      <details class="chart-options"><summary>Режим и период</summary>
+        <div class="controls">
+          <div class="ctrl"><label>Режим</label><span class="seg">
+            <button type="button" data-mode="cum">Накопительный итог</button>
+            <button type="button" data-mode="yoy">Год к году, %</button>
+          </span></div>
+          <div class="ctrl"><label for="chart-y1">Период с</label><select id="chart-y1"></select></div>
+          <div class="ctrl"><label for="chart-y2">по</label><select id="chart-y2"></select></div>
+        </div>
+      </details>
+      <div id="c1"></div>
+      <fieldset class="chart-legend"><legend>Показатели на графике</legend><div id="chart-checks" class="legend-options"></div></fieldset>
+    </div>
+    <div class="panel"><h2 id="growth-title">Рост за выбранный период, %</h2><div id="c2"></div></div>
   </div>
 
   <div class="panel note">
@@ -257,7 +295,7 @@ var IND = [
   {n:"ГПТ НП (собств. розница)", idx:gptNpRetIdx, yoy:gptNpRetYoy, from:2025, dash:"7 5"} /* развилка: линия от 2025 г. */
 ];
 /* цвет каждого показателя (сине-серая гамма) */
-var COLORS=["#939598","#005EB8","#C5C7C9","#7FB2E5","#58595B","#00A0E1","#002F6C","#0087B4","#0087B4"];
+var COLORS=["#939598","#005EB8","#C5C7C9","#7FB2E5","#58595B","#484848","#002F6C","#0087B4","#0087B4"];
 
 var st = {sel:[1,5,6,7,8], mode:"cum", y1:2022, y2:2026};
 var phoneLayout = window.matchMedia("(max-width:700px)");
@@ -309,11 +347,14 @@ function lineChart(holder,seriesArr,colors,names,W,H,tips,dashes){
   var padL=phone?34:52,padR=phone?19:66,padT=16,padB=phone?34:24;
   var axisFont=phone?13:11;
   var vals=[]; seriesArr.forEach(function(s){s.forEach(function(v){if(v!==null)vals.push(v);});});
-  if(!vals.length){box.textContent="нет данных";return;}
-  var shown=[]; seriesArr.forEach(function(s,si){ if(s.some(function(v){return v!==null;})) shown.push(si); });
-  var perRow=Math.max(1,Math.floor((W-padL)/185));
-  var legRows=Math.ceil(shown.length/perRow), legH=shown.length?legRows*18+10:0;
-  var plotB=phone?padB:padB+legH;
+  if(!vals.length){
+    var message=document.createElement("p");
+    message.className="chart-empty";
+    message.textContent=seriesArr.length?"За выбранный период нет данных.":"Выберите показатели под графиком.";
+    box.appendChild(message);
+    return;
+  }
+  var plotB=padB;
   var mn=Math.min(0,Math.min.apply(null,vals)), mx=Math.max(0,Math.max.apply(null,vals));
   var ticks=niceTicks(mn,mx,5); mn=Math.min(mn,ticks[0]); mx=Math.max(mx,ticks[ticks.length-1]);
   var svg=el("svg",{width:"100%",viewBox:"0 0 "+W+" "+H,role:"img","aria-labelledby":"t1"});
@@ -340,24 +381,8 @@ function lineChart(holder,seriesArr,colors,names,W,H,tips,dashes){
       svg.appendChild(h); });
     if(lastK!==null) endLabels.push({k:lastK,y:Y(s[lastK]),color:colors[si],text:sgn(s[lastK])});
   });
-  if(phone){
-    box.appendChild(svg);
-    var legend=document.createElement("ul");
-    legend.className="mobile-legend";
-    legend.setAttribute("aria-label","Показатели и значения на конец выбранного периода");
-    shown.forEach(function(si){
-      var row=document.createElement("li"), swatch=document.createElement("i");
-      swatch.style.borderColor=colors[si];
-      if(dashes[si]) swatch.style.borderTopStyle="dashed";
-      var name=document.createElement("span"), value=document.createElement("strong");
-      name.textContent=names[si];
-      value.textContent=sgn(seriesArr[si][st.y2-YEARS[0]]);
-      row.append(swatch,name,value);
-      legend.appendChild(row);
-    });
-    box.appendChild(legend);
-    return;
-  }
+  box.appendChild(svg);
+  if(phone) return;
   /* метки значений справа от последней точки, раздвинутые по вертикали */
   endLabels.sort(function(a,b){return a.y-b.y;});
   for(var i=1;i<endLabels.length;i++){ if(endLabels[i].y-endLabels[i-1].y<13) endLabels[i].y=endLabels[i-1].y+13; }
@@ -365,60 +390,33 @@ function lineChart(holder,seriesArr,colors,names,W,H,tips,dashes){
   for(var i=endLabels.length-1;i>=1;i--){ if(endLabels[i].y>loY){ endLabels[i].y=loY; if(endLabels[i-1].y>loY-13) endLabels[i-1].y=loY-13; loY=endLabels[i].y-13; } }
   endLabels.forEach(function(L){
     svg.appendChild(el("text",{x:X(L.k)+8,y:Math.max(padT+4,L.y+4),"font-size":11.5,"font-weight":"bold",fill:L.color},L.text)); });
-  /* легенда под графиком */
-  var colW=(W-padL)/perRow;
-  shown.forEach(function(si,idx){
-    var cx=padL+(idx%perRow)*colW, cy=axisY+34+Math.floor(idx/perRow)*18;
-    if(dashes&&dashes[si]) svg.appendChild(el("line",{x1:cx,x2:cx+14,y1:cy-6,y2:cy-6,stroke:colors[si],"stroke-width":3,"stroke-dasharray":"4 3"}));
-    else svg.appendChild(el("rect",{x:cx,y:cy-8,width:14,height:4,fill:colors[si],rx:2}));
-    var nm=names[si], t=el("text",{x:cx+20,y:cy-3,"font-size":11,fill:"#444"});
-    t.textContent=nm.length>24?nm.slice(0,24)+"…":nm; t.appendChild(el("title",{},nm));
-    svg.appendChild(t);
-  });
-  box.appendChild(svg);
 }
 
-function barChart(holder,labels,vals,W,H){
-  var box=document.getElementById(holder); box.innerHTML="";
-  W=W||box.clientWidth||480; H=H||300;
-  var padL=190,padR=86,padT=8,padB=8,rowH=(H-padT-padB)/labels.length;
-  var mn=Math.min(0,Math.min.apply(null,vals)), mx=Math.max(0,Math.max.apply(null,vals));
-  if(phoneLayout.matches){
-    var list=document.createElement("ul");
-    list.className="mobile-bars";
-    var range=mx-mn||1,zero=-mn/range*100;
-    list.style.setProperty("--zero",zero+"%");
-    labels.forEach(function(label,i){
-      var row=document.createElement("li"), heading=document.createElement("div");
-      heading.className="bar-heading";
-      var name=document.createElement("span"), value=document.createElement("strong");
-      name.textContent=label; value.textContent=sgn(vals[i]);
-      heading.append(name,value);
-      var track=document.createElement("div"), bar=document.createElement("span");
-      track.className="bar-track"; track.setAttribute("aria-hidden","true");
-      bar.style.left=(Math.min(0,vals[i])-mn)/range*100+"%";
-      bar.style.width=Math.abs(vals[i])/range*100+"%";
-      track.appendChild(bar); row.append(heading,track); list.appendChild(row);
-    });
-    box.appendChild(list);
-    return;
-  }
-  var svg=el("svg",{width:"100%",viewBox:"0 0 "+W+" "+H});
-  function X(v){ return padL+(W-padL-padR)*(v-mn)/(mx-mn||1); }
-  svg.appendChild(el("line",{x1:X(0),x2:X(0),y1:padT,y2:H-padB,stroke:"#888"}));
-  labels.forEach(function(lb,i){
-    var y=padT+rowH*i+rowH*0.18, h=rowH*0.64, v=vals[i];
-    var x0=Math.min(X(0),X(v)), w=Math.abs(X(v)-X(0));
-    var r=el("rect",{x:x0,y:y,width:Math.max(w,0.5),height:h,fill:"#005EB8",rx:2,style:"cursor:pointer"});
-    r.addEventListener("mousemove",function(e){ showTip(e,"<b>"+lb+"</b><br>"+sgn(v)); });
-    r.addEventListener("mouseleave",hideTip);
-    svg.appendChild(r);
-    svg.appendChild(el("text",{x:padL-8,y:y+h/2+4,"text-anchor":"end","font-size":11,fill:"#444"},lb.length>26?lb.slice(0,26)+"…":lb));
-    var _lx=(v>=0?X(v)+6:X(v)-6), _la=(v>=0?"start":"end");
-    if(v<0 && _lx-String(fmt(v)).length*6 < padL+4){ _lx=X(0)+6; _la="start"; }
-    svg.appendChild(el("text",{x:_lx,y:y+h/2+4,"text-anchor":_la,"font-size":11,"font-weight":"bold",fill:"#005EB8"},fmt(v)));
+/* Одна шкала и общая нулевая отметка для всех столбцов. */
+function barChart(holder,vals){
+  var box=document.getElementById(holder);
+  var mn=Math.min(0,...vals), mx=Math.max(0,...vals), range=mx-mn||1;
+  var list=document.createElement("ul");
+  list.className="growth-bars";
+  list.style.setProperty("--zero",(-mn/range*100)+"%");
+  IND.forEach(function(ind,i){
+    var row=document.createElement("li"), heading=document.createElement("div");
+    heading.className="bar-heading";
+    var name=document.createElement("span"), value=document.createElement("strong");
+    name.textContent=ind.n;
+    value.textContent=vals[i]==null?"—":sgn(vals[i]);
+    heading.append(name,value);
+    var track=document.createElement("div"), bar=document.createElement("span");
+    track.className="bar-track";
+    track.setAttribute("aria-hidden","true");
+    bar.style.left=(Math.min(0,vals[i])-mn)/range*100+"%";
+    bar.style.width=Math.abs(vals[i])/range*100+"%";
+    bar.style.backgroundColor=COLORS[i];
+    track.appendChild(bar);
+    row.append(heading,track);
+    list.appendChild(row);
   });
-  box.appendChild(svg);
+  box.replaceChildren(list);
 }
 
 /* ---------- управление ---------- */
@@ -426,12 +424,15 @@ function fillSelect(id,items,sel){ var s=document.getElementById(id); s.innerHTM
   items.forEach(function(it){ var o=document.createElement("option"); o.value=it.v; o.textContent=it.t;
     if(String(it.v)===String(sel)) o.selected=true; s.appendChild(o); }); }
 
-function setMode(m){ st.mode=m;
-  document.getElementById("mCum").className=(m==="cum")?"on":"";
-  document.getElementById("mYoy").className=(m==="yoy")?"on":"";
-  render(); }
-function preset(y){ st.y1=y; st.y2=2026;
-  fillSelect("y1",yearItems(),st.y1); fillSelect("y2",yearItems(),st.y2); render(); }
+function setMode(mode){
+  st.mode=mode;
+  document.querySelectorAll("button[data-mode]").forEach(function(button){
+    var active=button.dataset.mode===mode;
+    button.classList.toggle("on",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  render();
+}
 function yearItems(){ var a=[]; for(var y=2022;y<=2026;y++) a.push({v:y,t:y}); return a; }
 
 function render(){
@@ -441,7 +442,9 @@ function render(){
   document.getElementById("selected-count").textContent=st.sel.length+" из "+IND.length;
   st.y1=+document.getElementById("y1").value;
   st.y2=+document.getElementById("y2").value;
-  if(st.y2<st.y1){ st.y2=st.y1; fillSelect("y2",yearItems(),st.y2); }
+  if(st.y2<st.y1){ st.y2=st.y1; document.getElementById("y2").value=st.y2; }
+  document.getElementById("chart-y1").value=st.y1;
+  document.getElementById("chart-y2").value=st.y2;
   var b=Math.max(2021,st.y1-1);
 
   /* KPI-поля: показатель в каждом выбирается пользователем */
@@ -474,15 +477,45 @@ function render(){
   var dashes=st.sel.map(function(i){return IND[i].dash||null;});
   lineChart("c1",sers,cols,nms,760,340,tips,dashes);
 
-  barChart("c2",IND.map(function(d){return d.n;}),IND.map(function(d,i){return growth(i,st.y1,st.y2);}),520,300);
+  chartOptions.forEach(function(option,i){
+    var selectedIndex=st.sel.indexOf(i);
+    option.input.checked=selectedIndex>=0;
+    var end=selectedIndex>=0?sers[selectedIndex][st.y2-YEARS[0]]:null;
+    option.value.textContent=selectedIndex<0?"":end==null?"—":sgn(end);
+  });
+  barChart("c2",IND.map(function(d,i){return growth(i,st.y1,st.y2); }));
 }
 
 var ckbox=document.getElementById("checks");
-IND.forEach(function(d,i){
-  var l=document.createElement("label");
-  l.innerHTML='<input type="checkbox" id="cb'+i+'"'+([1,5,6,7,8].indexOf(i)>=0?" checked":"")+'>'+
-    '<span class="dot" style="'+(d.dash?'background:#fff;border:2px dashed '+COLORS[i]:'background:'+COLORS[i])+'"></span>'+d.n;
-  ckbox.appendChild(l);
+var chartChecks=document.getElementById("chart-checks");
+var chartOptions=IND.map(function(d,i){
+  var label=document.createElement("label"), input=document.createElement("input");
+  input.type="checkbox";
+  input.id="cb"+i;
+  input.checked=st.sel.includes(i);
+  var dot=document.createElement("span");
+  dot.className="dot";
+  if(d.dash) dot.style.border="2px dashed "+COLORS[i];
+  else dot.style.backgroundColor=COLORS[i];
+  label.append(input,dot,d.n);
+  ckbox.appendChild(label);
+
+  var row=document.createElement("label"), toggle=document.createElement("input");
+  row.className="legend-option";
+  toggle.type="checkbox";
+  var line=document.createElement("i"), name=document.createElement("span"), value=document.createElement("strong");
+  line.style.borderColor=COLORS[i];
+  if(d.dash) line.style.borderTopStyle="dashed";
+  name.id="chart-name-"+i;
+  name.textContent=d.n;
+  toggle.setAttribute("aria-labelledby",name.id);
+  toggle.addEventListener("change",function(){
+    input.checked=toggle.checked;
+    render();
+  });
+  row.append(toggle,line,name,value);
+  chartChecks.appendChild(row);
+  return {input:toggle,value:value};
 });
 ckbox.addEventListener("change",render);
 var indicatorToggle=document.querySelector(".indicator-toggle");
@@ -497,8 +530,16 @@ document.querySelectorAll("table.idx").forEach(function(table){
     });
   });
 });
-fillSelect("y1",yearItems(),2022); fillSelect("y2",yearItems(),2026);
-["y1","y2"].forEach(function(id){ document.getElementById(id).addEventListener("change",render); });
+["y1","y2"].forEach(function(id){
+  var top=document.getElementById(id), chart=document.getElementById("chart-"+id);
+  fillSelect(id,yearItems(),st[id]);
+  fillSelect(chart.id,yearItems(),st[id]);
+  top.addEventListener("change",render);
+  chart.addEventListener("change",function(){ top.value=chart.value; render(); });
+});
+document.querySelectorAll("button[data-mode]").forEach(function(button){
+  button.addEventListener("click",function(){ setMode(button.dataset.mode); });
+});
 /* показатели в KPI-полях: по умолчанию РЖД, РЖД, ИПЦ */
 [["s1",1],["s2",1],["s3",0]].forEach(function(p){
   var sel=document.getElementById(p[0]);
@@ -510,7 +551,7 @@ var lastWidth=window.innerWidth;
 window.addEventListener("resize",function(){
   if(window.innerWidth!==lastWidth){ lastWidth=window.innerWidth; render(); }
 });
-render();
+setMode(st.mode);
 </script>
 </body>
 </html>
