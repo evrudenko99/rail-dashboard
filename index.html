@@ -29,7 +29,7 @@
   select,button{font:inherit}
   select{padding:6px 8px;border:1px solid #b8c4d0;border-radius:5px;background:var(--gaz-tint);color:var(--gaz-blue);font-weight:bold;min-width:120px}
   .seg{display:inline-flex;border:1px solid var(--gaz-blue);border-radius:5px;overflow:hidden}
-  .seg button{border:none;background:#fff;color:var(--gaz-blue);padding:7px 12px;cursor:pointer;font-weight:bold}
+  .seg button{min-width:160px;min-height:44px;border:none;background:#fff;color:var(--gaz-blue);padding:8px 24px;cursor:pointer;font-weight:bold;white-space:nowrap}
   .seg button.on{background:var(--gaz-blue);color:#fff}
   .preset{border:1px solid #b8c4d0;background:#fff;border-radius:5px;padding:7px 10px;cursor:pointer;color:#444}
   .preset:hover{background:var(--gaz-tint)}
@@ -97,9 +97,9 @@
     .panel{padding:12px;margin-bottom:10px}
     .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 10px}
     .controls .ctrl:first-child{grid-column:1/-1}
-    .seg{display:grid;grid-template-columns:1.15fr 1fr;width:100%}
-    .seg button,.controls select{min-height:44px}
-    .seg button{padding:6px}
+    .seg{display:flex;flex-wrap:wrap;width:100%}
+    .seg button{flex:1 0 auto;min-width:0;padding-inline:14px}
+    .controls select{min-height:44px}
     .controls select,.kpisel{width:100%;min-width:0}
     .kpis{grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:10px;background:#fff;border:1px solid #e1e6ec;border-top:3px solid var(--gaz-blue);border-radius:8px}
     .kpi{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:7px 12px;border:0;border-radius:0;background:none}
@@ -145,7 +145,7 @@
       <div class="ctrl"><label id="display-mode-label">Формат отображения</label>
         <span class="seg" role="group" aria-labelledby="display-mode-label">
           <button type="button" data-mode="cum">Накопительный итог</button>
-          <button type="button" data-mode="yoy">Год к году, %</button>
+          <button type="button" data-mode="yoy">Год к году,&nbsp;%</button>
         </span>
       </div>
       <div class="ctrl"><label for="y1">Период с</label><select id="y1"></select></div>
@@ -166,7 +166,7 @@
         <div class="controls">
           <div class="ctrl"><label>Режим</label><span class="seg">
             <button type="button" data-mode="cum">Накопительный итог</button>
-            <button type="button" data-mode="yoy">Год к году, %</button>
+            <button type="button" data-mode="yoy">Год к году,&nbsp;%</button>
           </span></div>
           <div class="ctrl"><label for="chart-y1">Период с</label><select id="chart-y1"></select></div>
           <div class="ctrl"><label for="chart-y2">по</label><select id="chart-y2"></select></div>
@@ -175,7 +175,7 @@
       <div id="c1"></div>
       <fieldset class="chart-legend"><legend>Показатели на графике</legend><div id="chart-checks" class="legend-options"></div></fieldset>
     </div>
-    <div class="panel"><h2 id="growth-title">Рост за выбранный период, %</h2><div id="c2"></div></div>
+    <div class="panel"><h2 id="growth-title">Рост за выбранный период,&nbsp;%</h2><div id="c2"></div></div>
   </div>
 
   <div class="panel note">
@@ -440,7 +440,7 @@ function render(){
   document.getElementById("k3").textContent=(g3==null?"—":sgn(g3));
 
   document.getElementById("t1").textContent="Динамика выбранных показателей — "+
-    (st.mode==="cum"?"накопленный прирост к "+b+" г., %":"изменение год к году, %");
+    (st.mode==="cum"?"накопленный прирост к\u00a0"+b+"\u00a0г.,\u00a0%":"изменение год\u00a0к\u00a0году,\u00a0%");
 
   var sers=st.sel.map(seriesFor),
       cols=st.sel.map(function(i){return COLORS[i];}),
