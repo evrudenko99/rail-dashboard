@@ -48,9 +48,15 @@
   .note b{color:var(--gaz-blue)}
   .warn{background:#FFF7DF;border:1px solid #EAD27A;border-radius:5px;padding:8px 10px;margin-top:8px}
   table.idx{border-collapse:collapse;margin:8px 0 12px;width:100%}
-  table.idx th,table.idx td{border:1px solid #d4dce4;padding:6px 9px;text-align:left;overflow-wrap:anywhere}
+  table.idx th,table.idx td{border:1px solid #d4dce4;padding:6px 9px;text-align:left}
   table.idx th{background:var(--gaz-tint);color:var(--gaz-blue)}
   table.idx td.b{font-weight:bold;color:var(--gaz-blue);white-space:nowrap}
+  table.idx td{text-wrap:pretty}
+  .document-number{white-space:nowrap}
+  @media(min-width:701px){
+    .tariffs :is(th,td):not(:last-child),
+    .rates :is(th,td):not(:first-child){width:1%;white-space:nowrap}
+  }
   details.fold{margin:0 0 12px}
   details.fold summary{cursor:pointer;color:var(--gaz-blue);font-weight:bold}
   details.fold summary:hover{text-decoration:underline}
@@ -117,8 +123,8 @@
     table.idx,table.idx tbody{display:block}
     table.idx{margin:0}
     table.idx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-    table.idx tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:10px 0;border-top:1px solid #dce4ed}
-    table.idx td{border:0;padding:0;line-height:1.4;color:#243649;overflow-wrap:anywhere}
+    table.idx tr{display:grid;grid-template-columns:minmax(min-content,1.25fr) repeat(2,minmax(min-content,1fr));gap:6px 8px;padding:10px 0;border-top:1px solid #dce4ed}
+    table.idx td{border:0;padding:0;line-height:1.4;color:#243649}
     table.idx td:first-child{grid-column:1/-1;font-weight:700}
     table.idx td[data-label]::before{content:attr(data-label);display:block;font-weight:normal;color:#597084;white-space:normal}
     table.idx td.b{color:var(--gaz-blue)}
@@ -177,9 +183,9 @@
     <summary>Индексации тарифов РЖД с декабря 2025 г.:</summary>
     <table class="idx tariffs">
       <thead><tr><th scope="col">Дата</th><th scope="col">Изменение</th><th scope="col">Статус</th><th scope="col">Назначение</th></tr></thead>
-      <tr><td>01.12.2025</td><td class="b">+10,0%</td><td>факт</td><td>базовая индексация грузовых тарифов на 2026 год</td></tr>
-      <tr><td>01.03.2026</td><td class="b">+1,0%</td><td>факт</td><td>целевая надбавка на транспортную безопасность (коэф. 1,01, действует по 28.02.2027)</td></tr>
-      <tr><td>01.10.2026</td><td class="b">+8,5%</td><td>факт</td><td>индексация 2027 года перенесена на октябрь 2026 г. (распоряжение Правительства РФ от 22.07.2026 № 1924-р)</td></tr>
+      <tr><td>01.12.2025</td><td class="b">+10,0%</td><td>факт</td><td>базовая индексация грузовых тарифов на 2026&nbsp;год</td></tr>
+      <tr><td>01.03.2026</td><td class="b">+1,0%</td><td>факт</td><td>целевая надбавка на транспортную безопасность (коэф.&nbsp;1,01, действует по&nbsp;28.02.2027)</td></tr>
+      <tr><td>01.10.2026</td><td class="b">+8,5%</td><td>факт</td><td>индексация 2027&nbsp;года перенесена на октябрь 2026&nbsp;г. (распоряжение Правительства РФ от&nbsp;22.07.2026 <span class="document-number">№ 1924-р</span>)</td></tr>
       <tr><td>Накопленно</td><td class="b">+20,5%</td><td>факт</td><td>1,10 × 1,01 × 1,085 ≈ +20,5%</td></tr>
     </table>
     </details>
@@ -188,7 +194,7 @@
   <div class="panel note">
     <details class="fold" open>
     <summary>Ставки Газпромтранс с 01.10.2026 (изменение к ставкам с 01.03.2026):</summary>
-    <table class="idx">
+    <table class="idx rates">
       <thead><tr><th scope="col">Груз и получатель</th><th scope="col">Изменение ставки</th><th scope="col">Тариф РЖД</th><th scope="col">ППС (ВК)</th></tr></thead>
       <tr><td>Нефтепродукты — сторонние покупатели</td><td class="b">+8,1%</td><td>+8,5%</td><td>+8,5%</td></tr>
       <tr><td>Нефтепродукты — собственная розница (нефтебазы ГНПХ)</td><td class="b">−5,2%</td><td>+8,5%</td><td>−40%</td></tr>
