@@ -23,16 +23,11 @@
   .panel{background:#fff;border:1px solid #e1e6ec;border-radius:8px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
   .ctrl label{display:block;font-size:11px;font-weight:bold;color:#555;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
-  .ctrl label.ttl{font-size:15px;margin-bottom:14px}
   select,button{font-family:inherit;font-size:13px}
   select{padding:6px 8px;border:1px solid #b8c4d0;border-radius:5px;background:var(--gaz-tint);color:var(--gaz-blue);font-weight:bold;min-width:120px}
   .seg{display:inline-flex;border:1px solid var(--gaz-blue);border-radius:5px;overflow:hidden}
   .seg button{border:none;background:#fff;color:var(--gaz-blue);padding:7px 12px;cursor:pointer;font-weight:bold}
   .seg button.on{background:var(--gaz-blue);color:#fff}
-  .checks{display:grid;grid-template-columns:repeat(2,minmax(190px,auto));gap:3px 16px}
-  .checks label{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;white-space:nowrap}
-  .checks input{accent-color:var(--gaz-blue)}
-  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
   .preset{border:1px solid #b8c4d0;background:#fff;border-radius:5px;padding:7px 10px;cursor:pointer;color:#444}
   .preset:hover{background:var(--gaz-tint)}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px}
@@ -61,7 +56,6 @@
        font-size:12px;line-height:1.45;pointer-events:none;z-index:99;box-shadow:0 2px 8px rgba(0,0,0,.3);white-space:nowrap}
   header h1{text-transform:uppercase}
   .title-years{white-space:nowrap}
-  .indicator-toggle{display:none}
   .charts>.panel,.ctrl,.kpi{min-width:0}
   .chart-options{margin:0 0 10px}
   .chart-options summary{width:fit-content;cursor:pointer;color:var(--gaz-blue);font-size:14px;font-weight:bold;padding:6px 0}
@@ -94,17 +88,7 @@
     .wrap{padding:10px 8px 24px}
     .panel{padding:12px;margin-bottom:10px}
     .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 10px}
-    .controls .ctrl:nth-child(-n+2){grid-column:1/-1}
-    .ctrl .ttl{display:none}
-    .indicator-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 2px;text-align:left;background:none;border:0;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
-    .indicator-toggle .count{margin-left:auto;color:#526579;font-size:13px;font-weight:normal}
-    .indicator-toggle::after{content:"";width:7px;height:7px;border:solid var(--gaz-blue);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px 3px}
-    .indicator-toggle[aria-expanded="true"]::after{transform:rotate(225deg);margin-bottom:-3px}
-    .indicator-toggle[aria-expanded="false"]+.checks{display:none}
-    .controls .ctrl:first-child{padding-bottom:4px;border-bottom:1px solid #dce4ed}
-    .checks{grid-template-columns:minmax(0,1fr);gap:0}
-    .checks label{margin:0;min-height:44px;gap:9px;padding:5px 2px;white-space:normal;text-transform:none;font-size:14px;font-weight:normal;letter-spacing:0;line-height:1.35;color:var(--ink)}
-    .checks input{width:19px;height:19px;margin:0;flex:none}
+    .controls .ctrl:first-child{grid-column:1/-1}
     .seg{display:grid;grid-template-columns:1.15fr 1fr;width:100%}
     .seg button,.controls select{min-height:44px}
     .seg button{padding:6px;font-size:14px}
@@ -121,8 +105,6 @@
     .charts svg{display:block;width:100%}
     .chart-options,.chart-legend,.growth-bars{margin-left:4px;margin-right:4px}
     .chart-options summary{min-height:44px;display:list-item;align-content:center}
-    .chart-options .controls .ctrl{grid-column:auto;border:0;padding:0}
-    .chart-options .controls .ctrl:first-child{grid-column:1/-1}
     .legend-options{grid-template-columns:minmax(0,1fr)}
     .legend-option{min-height:44px;font-size:15px;gap:8px;grid-template-columns:18px 16px minmax(0,1fr) auto}
     .legend-option input{width:18px;height:18px}
@@ -156,9 +138,8 @@
 
   <div class="panel">
     <div class="controls">
-      <div class="ctrl"><label class="ttl">Показатели</label><button class="indicator-toggle" type="button" aria-expanded="false" aria-controls="checks">Показатели <span class="count" id="selected-count"></span></button><div id="checks" class="checks"></div></div>
-      <div class="ctrl"><label>Режим</label>
-        <span class="seg">
+      <div class="ctrl"><label id="display-mode-label">Формат отображения</label>
+        <span class="seg" role="group" aria-labelledby="display-mode-label">
           <button type="button" data-mode="cum">Накопительный итог</button>
           <button type="button" data-mode="yoy">Год к году, %</button>
         </span>
@@ -437,9 +418,6 @@ function yearItems(){ var a=[]; for(var y=2022;y<=2026;y++) a.push({v:y,t:y}); r
 
 function render(){
   hideTip();
-  st.sel=[];
-  IND.forEach(function(d,i){ var cb=document.getElementById("cb"+i); if(cb&&cb.checked) st.sel.push(i); });
-  document.getElementById("selected-count").textContent=st.sel.length+" из "+IND.length;
   st.y1=+document.getElementById("y1").value;
   st.y2=+document.getElementById("y2").value;
   if(st.y2<st.y1){ st.y2=st.y1; document.getElementById("y2").value=st.y2; }
@@ -479,48 +457,32 @@ function render(){
 
   chartOptions.forEach(function(option,i){
     var selectedIndex=st.sel.indexOf(i);
-    option.input.checked=selectedIndex>=0;
     var end=selectedIndex>=0?sers[selectedIndex][st.y2-YEARS[0]]:null;
     option.value.textContent=selectedIndex<0?"":end==null?"—":sgn(end);
   });
   barChart("c2",IND.map(function(d,i){return growth(i,st.y1,st.y2); }));
 }
 
-var ckbox=document.getElementById("checks");
 var chartChecks=document.getElementById("chart-checks");
 var chartOptions=IND.map(function(d,i){
-  var label=document.createElement("label"), input=document.createElement("input");
-  input.type="checkbox";
-  input.id="cb"+i;
-  input.checked=st.sel.includes(i);
-  var dot=document.createElement("span");
-  dot.className="dot";
-  if(d.dash) dot.style.border="2px dashed "+COLORS[i];
-  else dot.style.backgroundColor=COLORS[i];
-  label.append(input,dot,d.n);
-  ckbox.appendChild(label);
-
   var row=document.createElement("label"), toggle=document.createElement("input");
   row.className="legend-option";
   toggle.type="checkbox";
+  toggle.checked=st.sel.includes(i);
   var line=document.createElement("i"), name=document.createElement("span"), value=document.createElement("strong");
   line.style.borderColor=COLORS[i];
   if(d.dash) line.style.borderTopStyle="dashed";
   name.id="chart-name-"+i;
   name.textContent=d.n;
   toggle.setAttribute("aria-labelledby",name.id);
-  toggle.addEventListener("change",function(){
-    input.checked=toggle.checked;
-    render();
-  });
   row.append(toggle,line,name,value);
   chartChecks.appendChild(row);
   return {input:toggle,value:value};
 });
-ckbox.addEventListener("change",render);
-var indicatorToggle=document.querySelector(".indicator-toggle");
-indicatorToggle.addEventListener("click",function(){
-  this.setAttribute("aria-expanded",this.getAttribute("aria-expanded")==="false"?"true":"false");
+chartChecks.addEventListener("change",function(){
+  st.sel=[];
+  chartOptions.forEach(function(option,i){ if(option.input.checked) st.sel.push(i); });
+  render();
 });
 document.querySelectorAll("table.idx").forEach(function(table){
   var headers=table.tHead.rows[0].cells;
